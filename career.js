@@ -20,6 +20,7 @@ function addToast(msg){
 }
 function renderCareer(){
   const wallet=document.getElementById("wallet");if(wallet)wallet.textContent=money();
+  const careerMoney=document.getElementById("careerMoney");if(careerMoney)careerMoney.textContent=money();
   const trips=document.getElementById("careerTrips");if(trips)trips.textContent=bn(career.trips);
   const distance=document.getElementById("careerDistance");if(distance)distance.textContent=career.distanceKm.toFixed(1)+" km";
 }
@@ -39,7 +40,8 @@ function showNewspaper(){
   const headline=career.trips>=10?"ঢাকার পথে অভিজ্ঞ আলেফ চালক":"আজকের শহরে নতুন আলেফ চালকের যাত্রা";
   const text=career.trips?(`মোট ${bn(career.trips)}টি যাত্রীযাত্রা সম্পন্ন। মোট আয় ${money()}। নিরাপদে চালানোই আজকের প্রধান খবর।`):"আজকের যাত্রা ছিল প্রথম অধ্যায়। আগামী ট্রিপে আরও দূর যেতে হবে।";
   const panel=document.getElementById("newspaperPanel"),title=document.getElementById("newsHeadline"),body=document.getElementById("newsBody");
-  if(title)title.textContent=headline;if(body)body.textContent=text;if(panel)panel.classList.remove("hidden");
+  const nt=document.getElementById("newsTrips"),nf=document.getElementById("newsFare"),nd=document.getElementById("newsDistance");
+  if(title)title.textContent=headline;if(body)body.textContent=text;if(nt)nt.textContent=bn(career.trips);if(nf)nf.textContent=money();if(nd)nd.textContent=career.distanceKm.toFixed(1)+" km";if(panel)panel.classList.remove("hidden");
 }
 function closeNewspaper(){document.getElementById("newspaperPanel")?.classList.add("hidden")}
 
