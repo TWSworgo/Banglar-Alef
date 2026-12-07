@@ -7,7 +7,7 @@ A browser-based 3D Dhaka city-driving game built with an original Three.js imple
 - Pick up passengers at green markers and deliver them safely to yellow destinations.
 - Earn points for successful passenger trips and safe stops at red traffic lights.
 - Collisions reduce the score, drain battery and count as accidents; repeated accidents end the run.
-- Manage battery charge with roadside charging points.
+- Manage battery charge with roadside charging points. Career mode now persists wallet, completed trips and distance locally; passenger fares are calculated from trip distance.
 - Navigate traffic signals, pedestrians, buses, trucks, CNGs, vans, SUVs and other vehicles.
 - Use the minimap, speedometer, three camera views, horn, pause menu and graphics/audio settings.
 - The city has a day/night cycle and roadside shops and stalls.

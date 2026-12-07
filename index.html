@@ -16,7 +16,7 @@
    <div class="brand">বাংলার <b>আলেফ</b><small>ঢাকা ড্রাইভ · ARCADE</small></div>
    <div class="scorebox"><small>নিরাপদ যাত্রার স্কোর</small><strong id="score">৳০</strong><span id="combo" class="hidden">পরপর সফল যাত্রা ×২</span></div>
    <div class="meters"><div><small>গতি</small><b id="speed">০ km/h</b></div><div><small>চার্জ</small><b id="battery">১০০%</b><i><em id="batteryBar"></em></i></div><div><small>সেরা</small><b id="best">৳০</b></div></div>
-   <button id="pause" aria-label="Pause">Ⅱ</button>
+   <button id="career" aria-label="Career">৳</button><button id="pause" aria-label="Pause">Ⅱ</button>
   </header>
   <div class="left-stack">
    <div id="missionPanel"><small>চলতি কাজ</small><b id="mission">যাত্রী খুঁজুন</b><span id="missionSub">সবুজ চিহ্নের কাছে ধীরে থামুন</span></div><div id="safetyPanel"><small>দুর্ঘটনা</small><b id="accidents">০/৫</b><i><em id="accidentBar"></em></i></div>
@@ -39,6 +39,18 @@
   <div class="final-scores"><div><small>যাত্রার স্কোর</small><b id="finalScore">৳০</b></div><div><small>সেরা স্কোর</small><b id="finalBest">৳০</b></div><div><small>দুর্ঘটনা</small><b id="finalCrashes">০</b></div></div>
   <button id="again">আবার খেলুন</button>
  </div></section>
+ <section id="careerPanel" class="screen hidden"><div class="panel">
+ <div class="eyebrow">CAREER</div><h2>আলেফ ক্যারিয়ার</h2>
+ <div class="final-scores"><div><small>মানিব্যাগ</small><b id="careerMoney">৳২৫০</b></div><div><small>যাত্রা</small><b id="careerTrips">০</b></div><div><small>দূরত্ব</small><b id="careerDistance">০.০ km</b></div></div>
+ <p>যাত্রীভাড়া এখন যাত্রার দূরত্ব অনুযায়ী হিসাব হয় এবং ক্যারিয়ার localStorage-এ সংরক্ষিত থাকে।</p>
+ <button id="saveCareer">সংরক্ষণ</button><button id="loadCareer">লোড</button><button id="resetCareer">ক্যারিয়ার রিসেট</button><button id="careerClose" class="secondary">বন্ধ</button>
+ </div></section>
+ <section id="newspaperPanel" class="screen hidden"><div class="panel newspaper">
+ <div class="eyebrow">ঢাকার দৈনিক · GAME OVER</div><h2 id="newsHeadline">আজকের আলেফ</h2>
+ <p id="newsBody">আজকের যাত্রার খবর।</p>
+ <div class="final-scores"><div><small>মোট যাত্রা</small><b id="newsTrips">—</b></div><div><small>মোট আয়</small><b id="newsFare">—</b></div><div><small>দূরত্ব</small><b id="newsDistance">—</b></div></div>
+ <button id="newspaperAgain">আবার খেলুন</button><button id="newspaperClose" class="secondary">বন্ধ</button>
+ </div></section>
  <div class="controls">
   <div class="left-controls"><div class="steer"><button data-control="left">◀</button><button data-control="right">▶</button></div>
    <div class="utility"><button id="horn">হর্ন</button><button id="camera">ক্যামেরা</button></div>
@@ -47,5 +59,5 @@
  </div>
  <div class="desktop-hint">WASD / ↑↓←→ চালান · H হর্ন · C ক্যামেরা · P বিরতি</div>
 </main>
-<script type="module" src="./game.js"></script>
+<script type="module" src="./game.js"></script><script src="./career.js"></script>
 </body></html>
