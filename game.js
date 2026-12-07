@@ -179,7 +179,7 @@ function updateMissions(dt){
   }
  }}
  if(state.passenger&&Math.hypot(player.position.x-destination.position.x,player.position.z-destination.position.z)<4.2&&Math.abs(state.speed)<2.5){
-  state.passenger=false;destination.visible=false;state.score+=100;state.streak=Math.min(10,state.streak+1);
+  const completedTripMeters=Math.max(0,state.distanceMeters-state.tripStartDistance);state.passenger=false;destination.visible=false;state.score+=100;state.streak=Math.min(10,state.streak+1);window.dispatchEvent(new CustomEvent("ba:trip-complete",{detail:{distanceMeters:completedTripMeters}}));
   if(state.score>state.best){state.best=state.score;try{localStorage.setItem("ba_best",String(state.best))}catch{}}
   const p=pickups.find(x=>!x.active);if(p){p.active=true;p.mesh.visible=true}
   toast("যাত্রী নিরাপদে পৌঁছেছেন! +৳১০০");setMission();
