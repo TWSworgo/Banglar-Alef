@@ -1,7 +1,7 @@
 const CAREER_KEY="ba_career_v1";
 const careerDefaults={money:250,trips:0,distanceKm:0,totalFare:0,charges:0,upgrades:{body:"stock",efficiency:0}};
 let career={...careerDefaults};
-let lastPassenger=false,lastBattery=100,lastOver=false;
+let lastBattery=100,lastOver=false;
 
 function loadCareer(){
   try{
@@ -45,29 +45,19 @@ function showNewspaper(){
 }
 function closeNewspaper(){document.getElementById("newspaperPanel")?.classList.add("hidden")}
 
+function recordCompletedTrip(event){
+  const tripKm=Math.max(0,event.detail?.distanceMeters||0)/1000;
+  const fare=Math.round(80+tripKm*12);
+  career.distanceKm+=0;
+  career.money+=fare;career.totalFare+=fare;career.trips++;
+  addToast(`ভাড়া ৳${bn(fare)} · ${tripKm.toFixed(2)} km`);
+  renderCareer();saveCareer();
+}
 function tickCareer(){
   const s=window.__GAME_STATE__;if(!s)return;
   career.distanceKm=Math.max(career.distanceKm,(s.distanceMeters||0)/1000);
-  if(lastPassenger&&!s.passenger&&!s.over){
-    const tripKm=Math.max(.8,((s.distanceMeters||0)-(s.tripStartDistance||0))/1000);
-    const fare=Math.round(80+tripKm*12);
-    career.money+=fare;career.totalFare+=fare;career.trips++;
-    addToast(`ভাড়া ৳${bn(fare)} · ${tripKm.toFixed(1)} km`);
-    renderCareer();saveCareer();
-  }
   if(s.over&&!lastOver){saveCareer();setTimeout(showNewspaper,350)}
-  lastPassenger=s.passenger;lastBattery=s.battery;lastOver=s.over;
+  lastBattery=s.battery;lastOver=s.over;
 }
-loadCareer();
-function bootCareer(){
-  renderCareer();
-  document.getElementById("career")?.addEventListener("click",openCareer);
-  document.getElementById("careerClose")?.addEventListener("click",closeCareer);
-  document.getElementById("saveCareer")?.addEventListener("click",saveCurrent);
-  document.getElementById("loadCareer")?.addEventListener("click",loadIntoGame);
-  document.getElementById("resetCareer")?.addEventListener("click",resetCareer);
-  document.getElementById("newspaperClose")?.addEventListener("click",closeNewspaper);
-  document.getElementById("newspaperAgain")?.addEventListener("click",()=>{closeNewspaper();document.getElementById("again")?.click()});
-  setInterval(tickCareer,250);
-}
-const bootWait=setInterval(()=>{if(window.__GAME_READY__){clearInterval(bootWait);bootCareer()}},50);
+window.addEventListener("ba:trip-complete",recordCompletedTrip);
+
