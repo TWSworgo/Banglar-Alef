@@ -1,7 +1,7 @@
 const CAREER_KEY="ba_career_v1";
 const careerDefaults={money:250,trips:0,distanceKm:0,totalFare:0,charges:0,upgrades:{body:"stock",efficiency:0}};
 let career={...careerDefaults};
-let lastBattery=100,lastOver=false;
+let lastBattery=100,lastOver=false,lastDistanceMeters=0,lastPersistedDistance=0;
 
 function loadCareer(){
   try{
