@@ -173,13 +173,13 @@ function setMission(){ui.mission.textContent=state.passenger?"যাত্রী
 function updateMissions(dt){
  for(const p of pickups){if(p.active){p.mesh.rotation.z+=dt*.55;p.mesh.position.y=.35+Math.sin(performance.now()*.002)*.12;
   if(!state.passenger&&Math.hypot(player.position.x-p.x,player.position.z-p.z)<3.8&&Math.abs(state.speed)<2.5){
-   p.active=false;p.mesh.visible=false;state.passenger=true;
+   p.active=false;p.mesh.visible=false;state.passenger=true;state.tripStartDistance=state.distanceMeters;
    let x,z;do{x=(Math.floor(Math.random()*(GRID*2+1))-GRID)*STEP;z=(Math.floor(Math.random()*(GRID*2+1))-GRID)*STEP}while(Math.hypot(x-player.position.x,z-player.position.z)<80);
    destination.position.set(x,.35,z);destination.visible=true;toast("যাত্রী উঠেছেন। নিরাপদে গন্তব্যে পৌঁছে দিন।");setMission();break;
   }
  }}
  if(state.passenger&&Math.hypot(player.position.x-destination.position.x,player.position.z-destination.position.z)<4.2&&Math.abs(state.speed)<2.5){
-  state.passenger=false;destination.visible=false;state.score+=100;state.streak=Math.min(10,state.streak+1);
+  const completedTripMeters=Math.max(0,state.distanceMeters-state.tripStartDistance);state.passenger=false;destination.visible=false;state.score+=100;state.streak=Math.min(10,state.streak+1);window.dispatchEvent(new CustomEvent("ba:trip-complete",{detail:{distanceMeters:completedTripMeters}}));
   if(state.score>state.best){state.best=state.score;try{localStorage.setItem("ba_best",String(state.best))}catch{}}
   const p=pickups.find(x=>!x.active);if(p){p.active=true;p.mesh.visible=true}
   toast("যাত্রী নিরাপদে পৌঁছেছেন! +৳১০০");setMission();
@@ -193,7 +193,7 @@ for(let i=0;i<9;i++){
 }
 const chasers=[];let cameraMode=0;
 const cameraOffsets=[new THREE.Vector3(0,6.2,-10),new THREE.Vector3(0,2.7,-3.8),new THREE.Vector3(0,12,-17)];
-const state={running:false,paused:false,over:false,speed:0,yaw:0,battery:100,score:0,best:Number(localStorage.getItem("ba_best")||0),accidents:0,streak:1,crashes:0,mission:0,passenger:false,time:8.5,toastTimer:0,trafficClock:0,hornCooldown:0,collisionCooldown:0,chargeTimer:0,signalStopKey:"",muted:false,quality:localStorage.getItem("ba_quality")||"medium"};
+const state={running:false,paused:false,over:false,speed:0,yaw:0,battery:100,score:0,best:Number(localStorage.getItem("ba_best")||0),accidents:0,streak:1,crashes:0,mission:0,passenger:false,time:8.5,toastTimer:0,trafficClock:0,hornCooldown:0,collisionCooldown:0,chargeTimer:0,signalStopKey:"",muted:false,quality:localStorage.getItem("ba_quality")||"medium",distanceMeters:0,tripStartDistance:0};
 const keys={},controls={left:false,right:false,throttle:false,brake:false};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function toast(message){ui.toast.textContent=message;ui.toast.classList.add("show");state.toastTimer=2.3}
@@ -245,7 +245,7 @@ function updatePlayer(dt){
  const steer=(right?1:0)-(left?1:0),factor=clamp(Math.abs(state.speed)/3.5,0,1);state.yaw+=steer*1.5*factor*dt*(state.speed<0?-1:1);player.rotation.y=state.yaw;
  const old=player.position.clone();player.position.x+=Math.sin(state.yaw)*state.speed*dt;player.position.z+=Math.cos(state.yaw)*state.speed*dt;
  player.position.x=clamp(player.position.x,-HALF-10,HALF+10);player.position.z=clamp(player.position.z,-HALF-10,HALF+10);
- if(Math.abs(state.speed)>1)state.battery=Math.max(0,state.battery-(.12+Math.abs(state.speed)*.008)*dt);
+ if(Math.abs(state.speed)>1){state.distanceMeters+=Math.abs(state.speed)*dt;state.battery=Math.max(0,state.battery-(.12+Math.abs(state.speed)*.008)*dt);}
  const ix=Math.round(player.position.x/STEP),iz=Math.round(player.position.z/STEP),junctionKey=ix+","+iz;
  const nearJunction=Math.hypot(player.position.x-ix*STEP,player.position.z-iz*STEP)<5.5;
  const approachAxis=Math.abs(Math.sin(state.yaw))>Math.abs(Math.cos(state.yaw))?"x":"z",greenAxis=state.trafficClock<20?"x":"z";
@@ -297,7 +297,7 @@ function drawMap(){
  const px=90+player.position.x/(HALF*2)*180,pz=90+player.position.z/(HALF*2)*180;map.fillStyle="#ffca35";map.beginPath();map.arc(px,pz,4,0,Math.PI*2);map.fill();
 }
 function reset(){
- player.position.set(0,0,0);state.speed=0;state.yaw=0;player.rotation.y=0;state.battery=100;state.score=0;state.accidents=0;state.streak=1;state.crashes=0;state.mission=0;state.passenger=false;state.time=8.5;state.signalStopKey="";state.over=false;state.chargeTimer=0;state.collisionCooldown=0;
+ player.position.set(0,0,0);state.speed=0;state.yaw=0;player.rotation.y=0;state.battery=100;state.score=0;state.distanceMeters=0;state.tripStartDistance=0;state.accidents=0;state.streak=1;state.crashes=0;state.mission=0;state.passenger=false;state.time=8.5;state.signalStopKey="";state.over=false;state.chargeTimer=0;state.collisionCooldown=0;
  chargers.forEach(c=>c.cooldown=0);pickups.forEach(p=>{p.active=true;p.mesh.visible=true});
  destination.visible=false;ui.endPanel.classList.add("hidden");ui.pausePanel.classList.add("hidden");updateHud();drawMap();
 }
