@@ -29,7 +29,8 @@ try {
   assert.equal(await page.evaluate(() => window.__GAME_TEST__.dropoff()), true, "safe passenger dropoff should award score");
   assert.equal(await page.evaluate(before => window.__GAME_STATE__.score - before, scoreBeforeRide), 100);
   await page.waitForFunction(() => Number(localStorage.getItem("ba_career_v1") ? JSON.parse(localStorage.getItem("ba_career_v1")).trips : 0) >= 1, null, { timeout: 1000 });
-  assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem("ba_career_v1")).money > 250), "fare should increase career wallet");
+  assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem("ba_career_v1")).money >= 330), "minimum passenger fare should increase career wallet");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("ba_career_v1")).trips), 1, "completed trip should persist exactly once");
   await page.keyboard.down("w");
   await page.waitForTimeout(650);
   await page.keyboard.up("w");
@@ -45,6 +46,10 @@ try {
   await page.locator("#soundToggle").click();
   await page.locator("#resume").click();
   assert.equal(await page.locator("#pausePanel").isVisible(), false);
+  await page.evaluate(() => { window.__GAME_STATE__.over = true; });
+  await page.waitForFunction(() => !document.querySelector("#newspaperPanel").classList.contains("hidden"), null, { timeout: 1500 });
+  assert.equal(await page.locator("#newsTrips").textContent(), "১");
+  await page.locator("#newspaperClose").click();
   assert.deepEqual(errors, [], "desktop browser should have no uncaught errors");
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
